@@ -293,6 +293,7 @@
     flecha:'<path d="M5 12h14M13 6l6 6-6 6"/>', estrella:'<path d="M12 3l2.7 5.6 6.2.9-4.5 4.3 1 6.2L12 17l-5.5 3 1-6.2L3 9.5l6.2-.9z"/>',
     salir:'<path d="M16 17l5-5-5-5M21 12H9M12 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"/>', tarjeta:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.4 1.7-2 3-2s2.4.6 3 2M14 10h4M14 13h3"/>'
   };
+  function horas(t){ return t.fin ? t.inicio + '–' + t.fin : t.inicio; }   // sin fin = «Horario por confirmar»
   function ic(n){ return '<svg class="i" viewBox="0 0 24 24">' + (IC[n] || IC.info) + '</svg>'; }
 
   /* ===================== Estado y navegación ===================== */
@@ -487,7 +488,7 @@
       var box = $('proximos'); if(!box || !r.ok) return;
       r.datos = r.datos.filter(function(t){ return t.tipo !== 'ensayo'; });
       var vistos = {}; box.innerHTML = r.datos.filter(function(t){ if(vistos[t.serie]) return false; return (vistos[t.serie] = true); }).slice(0, innerHeight < 900 || innerWidth < 1000 ? 2 : 3).map(function(t){
-        return '<div class="card"><span class="etq ' + (t.tipo === 'experiencia' ? 'az' : '') + '">' + (t.tipo === 'experiencia' ? 'Experiencia' : 'Taller') + '</span>' +
+        return '<div class="card"><span class="etq ' + (t.tipo === 'experiencia' ? 'az' : '') + '">' + (t.tipo === 'experiencia' ? 'Experiencia' : t.tipo === 'evento' ? 'Evento' : 'Taller') + '</span>' +
           '<b style="margin-top:.4rem">' + esc(t.titulo.replace(/^Experiencia:\s*/i, '')) + '</b><small>' + esc(U.fechaLarga(t.fecha)) + ' · ' + esc(t.inicio) + '</small></div>';
       }).join('');
     });
@@ -574,7 +575,7 @@
     var desde = U.iso(U.hoy()), hasta = U.iso(U.sumarDias(U.hoy(), 28));
     M.api('talleres.listar', { desde:desde, hasta:hasta }).then(function(r){
       if(!r.ok){ pintar(encabezado('Talleres', 'No pudimos cargar el calendario') + '<p class="sub">' + esc(r.error) + '</p>'); return; }
-      r.datos = r.datos.filter(function(t){ return t.tipo !== 'ensayo'; });
+      r.datos = r.datos.filter(function(t){ return t.tipo !== 'ensayo' && t.tipo !== 'evento'; });
       cacheTalleres = r.datos;
       var series = {};
       r.datos.forEach(function(t){ (series[t.serie] = series[t.serie] || { serie:t.serie, titulo:t.titulo, tipo:t.tipo, sala:t.sala, profesor:t.profesor, descripcion:t.descripcion, sesiones:[] }).sesiones.push(t); });
@@ -584,7 +585,7 @@
         var dias = []; s.sesiones.forEach(function(x){ var n = U.DIAS[U.deISO(x.fecha).getDay()]; if(dias.indexOf(n) < 0) dias.push(n); });
         var prox = s.sesiones[0];
         return '<button class="tile" data-s="' + esc(s.serie) + '" type="button"><span class="etq ' + (s.tipo === 'experiencia' ? 'az' : '') + '">' + (s.tipo === 'experiencia' ? 'Experiencia · 1 sesión' : 'Taller · varias sesiones') + '</span>' +
-          '<b>' + esc(s.titulo.replace(/^Experiencia:\s*/i, '')) + '</b><span>' + (s.tipo === 'experiencia' ? 'Próxima: ' + esc(U.fechaLarga(prox.fecha)) : 'Los ' + esc(dias.join(' y '))) + ' · ' + esc(prox.inicio) + '–' + esc(prox.fin) + '</span>' +
+          '<b>' + esc(s.titulo.replace(/^Experiencia:\s*/i, '')) + '</b><span>' + (s.tipo === 'experiencia' ? 'Próxima: ' + esc(U.fechaLarga(prox.fecha)) : 'Los ' + esc(dias.join(' y '))) + ' · ' + esc(horas(prox)) + '</span>' +
           '<span>' + ic('mapa') + ' ' + esc(s.sala || 'Por confirmar') + '</span></button>';
       }
       pintar(encabezado('Talleres y experiencias', '¿Qué hay ahora?', 'Los talleres son de varias sesiones; las experiencias, de una sola. Toca uno para ver sus horarios y dónde es.') +
@@ -605,7 +606,7 @@
         '<div class="dato">' + ic('grupo') + '<div><small>Cupos</small>Sin límite</div></div>' +
       '</div><div class="card col"><b>' + (esTaller ? 'Próximas sesiones' : 'Fechas') + '</b>' +
         s.sesiones.map(function(x){
-          return '<div class="dato">' + ic('cal') + '<div style="flex:1"><b class="cap">' + esc(U.fechaLarga(x.fecha)) + '</b><br>' + esc(x.inicio) + ' – ' + esc(x.fin) + '</div>' +
+          return '<div class="dato">' + ic('cal') + '<div style="flex:1"><b class="cap">' + esc(U.fechaLarga(x.fecha)) + '</b><br>' + esc(horas(x)) + '</div>' +
             '</div>';
         }).join('') +
       '</div></div>' +
@@ -741,7 +742,7 @@
     M.api('talleres.listar', { desde:U.iso(U.hoy()), hasta:U.iso(U.sumarDias(U.hoy(), 13)) }).then(function(r){
       var box = $('ensProx'); if(!box) return;
       var l = r.ok ? r.datos.filter(function(t){ return t.tipo === 'ensayo' && t.elencoId === x.id; }).slice(0, 4) : [];
-      box.innerHTML = l.length ? l.map(function(t){ return '<span class="cap">' + esc(U.fechaLarga(t.fecha)) + '</span> · ' + esc(t.inicio) + '–' + esc(t.fin) + (t.sala ? ' · ' + esc(t.sala) : ''); }).join('<br>') : esc(x.ensayos || 'Por confirmar');
+      box.innerHTML = l.length ? l.map(function(t){ return '<span class="cap">' + esc(U.fechaLarga(t.fecha)) + '</span> · ' + esc(horas(t)) + (t.sala ? ' · ' + esc(t.sala) : ''); }).join('<br>') : esc(x.ensayos || 'Por confirmar');
     });
   }
 

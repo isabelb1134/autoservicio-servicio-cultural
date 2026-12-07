@@ -3,6 +3,13 @@
 Pantalla de autoservicio para **tablet** (también funciona en el tótem) y panel del personal.
 Los datos se guardan en una **hoja de Google del área**. No hace falta TI: todo lo instala y lo cambia el personal.
 
+## Instalación actual (diciembre 2026) — ya está todo listo
+- **Pantalla:** https://isabelb1134.github.io/autoservicio-servicio-cultural/ · **Panel:** …/panel.html
+- **Hoja del área:** «Autónoma Match - Servicio Cultural · Datos del autoservicio», en el Drive de centrocultural@autonoma.pe (carpeta «Autoservicio Autónoma Match - Servicio Cultural»).
+- **Calendario:** «Servicio Cultural – Talleres y ensayos», en la cuenta centrocultural@autonoma.pe, con el Gantt 2027 cargado (157 actividades; horarios por confirmar).
+- **Conexión:** ya viene puesta en `comun.js`, así que cualquier tablet o computadora se conecta sola. El PIN del panel está en la pestaña **Configuración** de la hoja.
+- Los pasos 1 a 3 de abajo solo hacen falta si algún día se instala de nuevo desde cero.
+
 | Archivo | Qué es |
 |---|---|
 | `index.html` | Pantalla para los estudiantes |
@@ -44,6 +51,12 @@ Hasta que conectes la hoja, la pantalla muestra «SIN CONECTAR» y guarda en el 
 - **Configuración**: PIN y calendario. También se cambia el PIN con *Servicio Cultural → Cambiar el PIN del panel*.
 - **Espacios / Elencos** (opcional): textos de la pantalla. Ya vienen llenos; si se vacían, se usan los de `comun.js`.
 - **Google Calendar del área**: talleres (título del taller), experiencias (título que empieza con «Experiencia:») y **ensayos de los elencos** (título que empieza con «Ensayo:», p. ej. «Ensayo: Elenco de Marinera»). En la descripción, una por línea: `Sala: …`, `Profesor: …`, `Tipo: Taller / Experiencia / Ensayo`, `Elenco: Marinera / Folklore / Moderna`. Los ensayos se ven en la pantalla (Elencos) y en el panel (pestaña Ensayos, con cuántos firmaron).
+
+## Programar talleres, experiencias, ensayos y eventos desde la hoja
+1. En la pestaña **Programación**, agrega una fila por sesión: `fecha` (AAAA-MM-DD), `inicio` y `fin` (HH:MM; si se dejan vacías, el evento queda «Horario por confirmar»), `tipo` (taller, experiencia, ensayo o evento), `titulo`, `sala`, `elenco` (solo ensayos: marinera, folklore o moderna) y `descripcion`.
+2. Menú **Servicio Cultural → Pasar la programación al calendario**. Solo pasa las filas nuevas (las que no tienen `id_evento`), así que se puede usar las veces que haga falta sin duplicar nada.
+3. Para cambiar una actividad que ya pasó (hora, sala o cancelación), edítala directamente en Google Calendar: la pantalla toma los cambios sola.
+- En la pantalla se ven los talleres y experiencias; los eventos aparecen en «Esta semana» de la bienvenida y los ensayos en Elencos.
 
 ## Si cambias `Code.gs`
 Apps Script → **Implementar → Administrar implementaciones → ✏ Editar → Versión: nueva versión → Implementar**. La dirección no cambia.
