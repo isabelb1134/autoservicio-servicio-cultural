@@ -15,9 +15,9 @@
   /* ---------------------------------------------------------------- 1. CONFIG */
   var CONFIG = {
     // Dirección de la aplicación web de la hoja del área (Apps Script, termina en /exec).
-    // NO hace falta escribirla aquí: el personal la pega desde el panel → «Conexión».
-    // Vacío y sin conexión guardada = SIN CONECTAR (datos solo en este navegador, para la instalación).
-    API_URL: '',
+    // Ya viene puesta la del Servicio Cultural: todas las tablets se conectan solas.
+    // Si algún día cambia, se puede pegar otra desde el panel → «Conexión» (solo afecta a esa tablet).
+    API_URL: 'https://script.google.com/macros/s/AKfycbzOnLX2-xMDGQIxheF2mqp3TojPGQJ9nv8cnmzX78BRkTZvd-ndIPwV5prqNPY2sgg/exec',   // conexión del Servicio Cultural (se puede cambiar en el panel)
 
     NOMBRE: 'Autónoma Match – Servicio Cultural',
     NOMBRE_CORTO: 'Servicio Cultural',
@@ -32,7 +32,7 @@
     URL_PUBLICA: ''                // opcional: dirección de GitHub Pages. Vacío = se detecta sola
   };
   var CLAVE_API = 'cultura_api_url';
-  try { if (!CONFIG.API_URL) CONFIG.API_URL = localStorage.getItem(CLAVE_API) || ''; } catch (e) {}
+  try { CONFIG.API_URL = localStorage.getItem(CLAVE_API) || CONFIG.API_URL; } catch (e) {}
 
   /* ------------------------------------------------- Enlaces con código QR
      Se pueden cambiar desde la pestaña «Enlaces» de la hoja, sin tocar este archivo. */
